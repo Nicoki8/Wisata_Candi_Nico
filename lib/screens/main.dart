@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'data/candi_data.dart';
-import 'screens/detail_screen.dart';
+import 'package:nico_candi/data/candi_data.dart';
+import 'package:nico_candi/screens/sign_in_screen.dart'; // Mengimpor layar Sign In yang baru dibuat
 
 void main() {
   runApp(const MyApp());
@@ -13,12 +13,22 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Wisata Candi',
-      debugShowCheckedModeBanner: false,
+      debugShowCheckedModeBanner: false, // Menghilangkan banner debug
       theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
+        appBarTheme: const AppBarTheme(
+          iconTheme: IconThemeData(color: Colors.deepPurple),
+          titleTextStyle: TextStyle(
+            color: Colors.deepPurple,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple)
+            .copyWith(primary: Colors.deepPurple, surface: Colors.deepPurple[50]),
         useMaterial3: true,
       ),
-      home: const HomeScreen(),
+      
+      home: const SignInScreen(), 
     );
   }
 }
@@ -63,12 +73,7 @@ class HomeScreen extends StatelessWidget {
               ),
               subtitle: Text(candi.location),
               onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => DetailScreen(candi: candi),
-                  ),
-                );
+                
               },
             ),
           );

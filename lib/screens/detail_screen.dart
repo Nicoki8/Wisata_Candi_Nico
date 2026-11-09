@@ -13,7 +13,6 @@ class DetailScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Header Image dengan tombol back
             Stack(
               children: [
                 Image.asset(
