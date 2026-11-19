@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
+import 'package:nico_candi/main.dart'; // untuk mengakses HomeScreen
+import 'package:nico_candi/screens/sign_up_screen.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -9,18 +11,55 @@ class SignInScreen extends StatefulWidget {
 }
 
 class _SignInScreenState extends State<SignInScreen> {
-  
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  
+
   String _errorText = '';
   bool _isSignedIn = false;
   bool _obscurePassword = true;
 
+  void _handleSignIn() {
+    final String username = _usernameController.text.trim();
+    final String password = _passwordController.text;
+
+    if (username.isEmpty || password.isEmpty) {
+      setState(() {
+        _errorText = 'Nama pengguna dan kata sandi wajib diisi.';
+      });
+      return;
+    }
+
+    // Contoh kredensial percobaan untuk pengujian di web/emulator
+    if (username == 'nico' && password == '123456') {
+      setState(() {
+        _errorText = '';
+        _isSignedIn = true;
+      });
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (context) => const HomeScreen(),
+        ),
+      );
+    } else {
+      setState(() {
+        _errorText = 'Nama pengguna atau kata sandi salah.';
+        _isSignedIn = false;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _usernameController.dispose();
+    _passwordController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-   
       appBar: AppBar(
         title: const Text('Sign In'),
       ),
@@ -41,7 +80,6 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-                  
                   TextFormField(
                     controller: _passwordController,
                     decoration: InputDecoration(
@@ -64,21 +102,18 @@ class _SignInScreenState extends State<SignInScreen> {
                     obscureText: _obscurePassword,
                   ),
                   const SizedBox(height: 20),
-
-               
                   ElevatedButton(
-                    onPressed: () {
-  
-                    },
+                    onPressed: _handleSignIn,
                     child: const Text('Sign In'),
                   ),
                   const SizedBox(height: 10),
-
-                  // TODO: 8. RichText Tautan ke Halaman Daftar (Sign Up)
                   RichText(
                     text: TextSpan(
                       text: 'Belum punya akun? ',
-                      style: const TextStyle(fontSize: 16, color: Colors.deepPurple),
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Colors.deepPurple,
+                      ),
                       children: [
                         TextSpan(
                           text: 'Daftar di sini.',
@@ -88,7 +123,12 @@ class _SignInScreenState extends State<SignInScreen> {
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () {
-                              // Aksi navigasi ke halaman Sign Up
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const SignUpScreen(),
+                                ),
+                              );
                             },
                         ),
                       ],
@@ -103,4 +143,3 @@ class _SignInScreenState extends State<SignInScreen> {
     );
   }
 }
-

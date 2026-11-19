@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:nico_candi/data/candi_data.dart';
 import 'package:nico_candi/screens/sign_in_screen.dart'; // Mengimpor layar Sign In yang baru dibuat
+import 'package:nico_candi/screens/detail_screen.dart';
 
 void main() {
   runApp(const MyApp());
@@ -73,7 +74,9 @@ class HomeScreen extends StatelessWidget {
               ),
               subtitle: Text(candi.location),
               onTap: () {
-                
+                Navigator.push(
+                  context,MaterialPageRoute(builder: (context) => DetailScreen(candi: candi),),
+                  );
               },
             ),
           );
