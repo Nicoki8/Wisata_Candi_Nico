@@ -17,9 +17,9 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false, // Menghilangkan banner debug
       theme: ThemeData(
         appBarTheme: const AppBarTheme(
-          iconTheme: IconThemeData(color: Colors.deepPurple),
+          iconTheme: IconThemeData(color: Color.fromARGB(255, 69, 64, 214)),
           titleTextStyle: TextStyle(
-            color: Colors.deepPurple,
+            color: Color.fromARGB(255, 68, 58, 183),
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
