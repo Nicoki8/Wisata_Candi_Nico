@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 class SignUpScreen extends StatefulWidget {
@@ -30,7 +29,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Input Nama Lengkap
                   TextFormField(
                     controller: _fullnameController,
                     decoration: const InputDecoration(
@@ -40,7 +38,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Input Nama Pengguna
                   TextFormField(
                     controller: _usernameController,
                     decoration: const InputDecoration(
@@ -50,7 +47,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Input Kata Sandi
                   TextFormField(
                     controller: _passwordController,
                     decoration: InputDecoration(
@@ -73,7 +69,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  // Tombol Sign Up
                   ElevatedButton(
                     onPressed: () {
                       // Logika aksi pendaftaran

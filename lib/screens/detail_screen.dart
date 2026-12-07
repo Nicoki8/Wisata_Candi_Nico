@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../models/candi.dart';
+import '../providers/favorite_provider.dart';
+import 'profile_screen.dart';
 
 class DetailScreen extends StatelessWidget {
   final Candi candi;
@@ -8,6 +11,9 @@ class DetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // watch: membaca sekaligus mendengarkan perubahan favorit
+    final isFav = context.watch<FavoriteProvider>().isFavorite(candi.name);
+
     return Scaffold(
       body: SingleChildScrollView(
         child: Column(
@@ -22,7 +28,7 @@ class DetailScreen extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Image.asset(
-                      'images/placeholder_image.png',
+                      'images/placeholder_image.jpg',
                       width: double.infinity,
                       height: 300,
                       fit: BoxFit.cover,
@@ -32,12 +38,34 @@ class DetailScreen extends StatelessWidget {
                 SafeArea(
                   child: Padding(
                     padding: const EdgeInsets.all(8.0),
-                    child: CircleAvatar(
-                      backgroundColor: Colors.black54,
-                      child: IconButton(
-                        icon: const Icon(Icons.arrow_back, color: Colors.white),
-                        onPressed: () => Navigator.pop(context),
-                      ),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        CircleAvatar(
+                          backgroundColor: Colors.black54,
+                          child: IconButton(
+                            icon: const Icon(Icons.arrow_back,
+                                color: Colors.white),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                        ),
+                        // Tombol favorit
+                        CircleAvatar(
+                          backgroundColor: Colors.black54,
+                          child: IconButton(
+                            onPressed: () {
+                              // read: melakukan aksi tanpa mendengarkan
+                              context
+                                  .read<FavoriteProvider>()
+                                  .toggle(candi.name);
+                            },
+                            icon: Icon(
+                              isFav ? Icons.favorite : Icons.favorite_border,
+                              color: isFav ? Colors.red : Colors.white,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -111,7 +139,7 @@ class DetailScreen extends StatelessWidget {
                               fit: BoxFit.cover,
                               errorBuilder: (context, error, stackTrace) {
                                 return Image.asset(
-                                  'images/placeholder_image.png',
+                                  'images/placeholder_image.jpg',
                                   width: 100,
                                   height: 100,
                                   fit: BoxFit.cover,
@@ -128,6 +156,16 @@ class DetailScreen extends StatelessWidget {
             ),
           ],
         ),
+      ),
+      // Tombol sementara untuk menguji perpindahan layar (materi navigasi menyusul)
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ProfileScreen()),
+          );
+        },
+        child: const Icon(Icons.person),
       ),
     );
   }

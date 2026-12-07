@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
-import 'package:nico_candi/main.dart'; // untuk mengakses HomeScreen
+import 'package:provider/provider.dart';
+import 'package:nico_candi/main.dart'; 
+import 'package:nico_candi/providers/auth_provider.dart';
 import 'package:nico_candi/screens/sign_up_screen.dart';
 
 class SignInScreen extends StatefulWidget {
@@ -29,19 +31,23 @@ class _SignInScreenState extends State<SignInScreen> {
       return;
     }
 
-    // Contoh kredensial percobaan untuk pengujian di web/emulator
     if (username == 'nico' && password == '123456') {
       setState(() {
         _errorText = '';
         _isSignedIn = true;
       });
+      context.read<AuthProvider>().signIn(username, fullName: username);
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const HomeScreen(),
-        ),
-      );
+      if (Navigator.canPop(context)) {
+        Navigator.pop(context);
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (context) => const HomeScreen(),
+          ),
+        );
+      }
     } else {
       setState(() {
         _errorText = 'Nama pengguna atau kata sandi salah.';

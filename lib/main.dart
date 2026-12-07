@@ -1,10 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:nico_candi/data/candi_data.dart';
-import 'package:nico_candi/screens/sign_in_screen.dart'; // Mengimpor layar Sign In yang baru dibuat
+import 'package:nico_candi/providers/auth_provider.dart';
+import 'package:nico_candi/providers/favorite_provider.dart';
+import 'package:nico_candi/screens/sign_in_screen.dart';
 import 'package:nico_candi/screens/detail_screen.dart';
+import 'package:provider/provider.dart';
 
 void main() {
-  runApp(const MyApp());
+  runApp(
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => FavoriteProvider()),
+        ChangeNotifierProvider(create: (_) => AuthProvider()),
+      ],
+      child: const MyApp(),
+    ),
+  );
 }
 
 class MyApp extends StatelessWidget {
@@ -17,9 +28,9 @@ class MyApp extends StatelessWidget {
       debugShowCheckedModeBanner: false, // Menghilangkan banner debug
       theme: ThemeData(
         appBarTheme: const AppBarTheme(
-          iconTheme: IconThemeData(color: Color.fromARGB(255, 69, 64, 214)),
+          iconTheme: IconThemeData(color: Colors.deepPurple),
           titleTextStyle: TextStyle(
-            color: Color.fromARGB(255, 68, 58, 183),
+            color: Colors.deepPurple,
             fontSize: 20,
             fontWeight: FontWeight.bold,
           ),
@@ -28,8 +39,7 @@ class MyApp extends StatelessWidget {
             .copyWith(primary: Colors.deepPurple, surface: Colors.deepPurple[50]),
         useMaterial3: true,
       ),
-      
-      home: const SignInScreen(), 
+      home: const SignInScreen(),
     );
   }
 }
@@ -60,7 +70,7 @@ class HomeScreen extends StatelessWidget {
                   fit: BoxFit.cover,
                   errorBuilder: (context, error, stackTrace) {
                     return Image.asset(
-                      'images/placeholder_image.png',
+                      'images/placeholder_image.jpg',
                       width: 60,
                       height: 60,
                       fit: BoxFit.cover,
@@ -75,8 +85,11 @@ class HomeScreen extends StatelessWidget {
               subtitle: Text(candi.location),
               onTap: () {
                 Navigator.push(
-                  context,MaterialPageRoute(builder: (context) => DetailScreen(candi: candi),),
-                  );
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => DetailScreen(candi: candi),
+                  ),
+                );
               },
             ),
           );
