@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:nico_candi/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
+import 'package:nico_candi/providers/auth_provider.dart';
 import 'package:nico_candi/providers/favorite_provider.dart';
 import 'package:nico_candi/screens/sign_in_screen.dart';
 import 'package:nico_candi/widgets/profile_info_item.dart';
@@ -15,7 +15,6 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
-    // Data bersama dibaca dari provider (menggantikan variabel lokal)
     final auth = context.watch<AuthProvider>();
     final favoriteCount = context.watch<FavoriteProvider>().count;
 
@@ -25,14 +24,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           Container(
             height: 200,
             width: double.infinity,
-            color: const Color.fromARGB(255, 103, 84, 211),
+            color: Colors.deepPurple,
           ),
-          // Isi layar di depan
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Column(
               children: [
-                // ===== ProfileHeader =====
                 Align(
                   alignment: Alignment.topCenter,
                   child: Padding(
@@ -70,7 +67,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 Divider(color: Colors.deepPurple[100]),
                 const SizedBox(height: 4),
 
-                // ===== ProfileInfo =====
                 ProfileInfoItem(
                   icon: Icons.lock,
                   label: 'Pengguna',
@@ -98,7 +94,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   iconColor: Colors.red,
                 ),
 
-                // ===== ProfileActions =====
                 const SizedBox(height: 4),
                 Divider(color: Colors.deepPurple[100]),
                 const SizedBox(height: 20),
@@ -106,7 +101,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ? TextButton(
                         onPressed: () {
                           context.read<AuthProvider>().signOut();
-                          // Latihan mandiri no. 3: favorit ikut dikosongkan
                           context.read<FavoriteProvider>().clearAll();
                         },
                         child: const Text('Sign Out'),
@@ -125,6 +119,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ],
             ),
           ),
+          if (Navigator.canPop(context))
+            SafeArea(
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: CircleAvatar(
+                  backgroundColor: Colors.black54,
+                  child: IconButton(
+                    icon: const Icon(Icons.arrow_back, color: Colors.white),
+                    onPressed: () => Navigator.pop(context),
+                  ),
+                ),
+              ),
+            ),
         ],
       ),
     );

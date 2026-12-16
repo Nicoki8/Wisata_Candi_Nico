@@ -11,7 +11,6 @@ class DetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // watch: membaca sekaligus mendengarkan perubahan favorit
     final isFav = context.watch<FavoriteProvider>().isFavorite(candi.name);
 
     return Scaffold(
@@ -21,19 +20,22 @@ class DetailScreen extends StatelessWidget {
           children: [
             Stack(
               children: [
-                Image.asset(
-                  candi.imageAsset,
-                  width: double.infinity,
-                  height: 300,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Image.asset(
-                      'images/placeholder_image.jpg',
-                      width: double.infinity,
-                      height: 300,
-                      fit: BoxFit.cover,
-                    );
-                  },
+                Hero(
+                  tag: candi.imageAsset,
+                  child: Image.asset(
+                    candi.imageAsset,
+                    width: double.infinity,
+                    height: 300,
+                    fit: BoxFit.cover,
+                    errorBuilder: (context, error, stackTrace) {
+                      return Image.asset(
+                        'images/placeholder_image.jpg',
+                        width: double.infinity,
+                        height: 300,
+                        fit: BoxFit.cover,
+                      );
+                    },
+                  ),
                 ),
                 SafeArea(
                   child: Padding(
@@ -49,12 +51,10 @@ class DetailScreen extends StatelessWidget {
                             onPressed: () => Navigator.pop(context),
                           ),
                         ),
-                        // Tombol favorit
                         CircleAvatar(
                           backgroundColor: Colors.black54,
                           child: IconButton(
                             onPressed: () {
-                              // read: melakukan aksi tanpa mendengarkan
                               context
                                   .read<FavoriteProvider>()
                                   .toggle(candi.name);
@@ -71,7 +71,6 @@ class DetailScreen extends StatelessWidget {
                 ),
               ],
             ),
-            // Info Detail Candi
             Padding(
               padding: const EdgeInsets.all(16.0),
               child: Column(
@@ -157,7 +156,6 @@ class DetailScreen extends StatelessWidget {
           ],
         ),
       ),
-      // Tombol sementara untuk menguji perpindahan layar (materi navigasi menyusul)
       floatingActionButton: FloatingActionButton(
         onPressed: () {
           Navigator.push(
