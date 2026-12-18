@@ -1,8 +1,11 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:nico_candi/providers/auth_provider.dart';
 import 'package:nico_candi/providers/favorite_provider.dart';
-import 'package:nico_candi/screens/sign_in_screen.dart';
 import 'package:nico_candi/widgets/profile_info_item.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -13,6 +16,93 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
+  final ImagePicker _picker = ImagePicker();
+
+  ImageProvider _avatarImage(String path) {
+    if (path.isEmpty) return const AssetImage('images/placeholder_image.jpg');
+    // Di web, path berupa alamat blob sehingga dibaca sebagai network
+    return kIsWeb ? NetworkImage(path) : FileImage(File(path));
+  }
+
+  Future<void> _getImage(ImageSource source) async {
+    final pickedFile = await _picker.pickImage(source: source);
+    if (pickedFile != null && mounted) {
+      // disimpan ke SharedPreferences dengan kunci profile_image_path
+      await context.read<AuthProvider>().setProfileImage(pickedFile.path);
+    }
+  }
+
+  void _showPicker() {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) {
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const ListTile(
+              title: Text(
+                'Image Source',
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_library),
+              title: const Text('Gallery'),
+              onTap: () {
+                Navigator.of(context).pop();
+                _getImage(ImageSource.gallery);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.photo_camera),
+              title: const Text('Camera'),
+              onTap: () {
+                Navigator.of(context).pop();
+                _getImage(ImageSource.camera);
+              },
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _editFullName() async {
+    final auth = context.read<AuthProvider>();
+    final controller = TextEditingController(text: auth.fullName);
+
+    final newName = await showDialog<String>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Ubah Nama'),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            decoration: const InputDecoration(
+              labelText: 'Nama',
+              border: OutlineInputBorder(),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Batal'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, controller.text.trim()),
+              child: const Text('Simpan'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (newName != null && newName.isNotEmpty) {
+      await auth.updateFullName(newName);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
@@ -45,15 +135,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             shape: BoxShape.circle,
                           ),
-                          child: const CircleAvatar(
+                          child: CircleAvatar(
                             radius: 50,
                             backgroundImage:
-                                AssetImage('images/placeholder_image.jpg'),
+                                _avatarImage(auth.profileImagePath),
+                            onBackgroundImageError: (_, __) {},
                           ),
                         ),
                         if (auth.isSignedIn)
                           IconButton(
-                            onPressed: () {},
+                            onPressed: _showPicker,
                             icon: Icon(
                               Icons.camera_alt,
                               color: Colors.deepPurple[50],
@@ -81,7 +172,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   label: 'Nama',
                   value: auth.fullName,
                   showEditIcon: auth.isSignedIn,
-                  onEditPressed: () => debugPrint('Icon edit ditekan'),
+                  onEditPressed: _editFullName,
                   iconColor: Colors.blue,
                 ),
                 const SizedBox(height: 4),
@@ -107,12 +198,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       )
                     : TextButton(
                         onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const SignInScreen(),
-                            ),
-                          );
+                          Navigator.pushNamed(context, '/signin');
                         },
                         child: const Text('Sign In'),
                       ),

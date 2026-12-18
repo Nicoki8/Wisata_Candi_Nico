@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nico_candi/utils/user_storage.dart';
 
 class SignUpScreen extends StatefulWidget {
   const SignUpScreen({super.key});
@@ -15,7 +16,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
   String _errorText = '';
   bool _obscurePassword = true;
 
-  void _signUp() {
+  Future<void> _signUp() async {
     final String name = _fullnameController.text.trim();
     final String username = _usernameController.text.trim();
     final String password = _passwordController.text.trim();
@@ -32,14 +33,21 @@ class _SignUpScreenState extends State<SignUpScreen> {
       return;
     }
 
-    setState(() {
-      _errorText = '';
-    });
+    if (name.isNotEmpty && username.isNotEmpty && password.isNotEmpty) {
+      await UserStorage.saveUser(
+        fullName: name,
+        username: username,
+        password: password,
+      );
 
-    print('*** Sign Up berhasil! ***');
-    print('Nama: $name');
-    print('Nama Pengguna: $username');
-    print('Password: $password');
+      if (!mounted) return;
+      // Navigasi ke SignInScreen
+      Navigator.pushReplacementNamed(context, '/signin');
+    } else {
+      setState(() {
+        _errorText = 'Nama, nama pengguna, dan kata sandi harus diisi.';
+      });
+    }
   }
 
   @override
@@ -65,7 +73,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Input Nama Lengkap
                   TextFormField(
                     controller: _fullnameController,
                     decoration: const InputDecoration(
@@ -74,7 +81,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-
                   TextFormField(
                     controller: _usernameController,
                     decoration: const InputDecoration(
@@ -83,7 +89,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
-
                   TextFormField(
                     controller: _passwordController,
                     decoration: InputDecoration(
@@ -107,7 +112,6 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     obscureText: _obscurePassword,
                   ),
                   const SizedBox(height: 20),
-
                   ElevatedButton(
                     onPressed: _signUp,
                     child: const Text('Sign Up'),

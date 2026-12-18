@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/candi.dart';
+import '../providers/auth_provider.dart';
 import '../providers/favorite_provider.dart';
 
 class DetailScreen extends StatelessWidget {
@@ -8,9 +9,21 @@ class DetailScreen extends StatelessWidget {
 
   const DetailScreen({super.key, required this.candi});
 
+  // Tombol Favorit: wajib sign in dulu
+  void _toggleFavorite(BuildContext context) {
+    final isSignedIn = context.read<AuthProvider>().isSignedIn;
+    if (!isSignedIn) {
+      // Jika belum sign in, arahkan ke SignInScreen
+      Navigator.pushNamed(context, '/signin');
+      return;
+    }
+    context.read<FavoriteProvider>().toggle(candi.name);
+  }
+
   @override
   Widget build(BuildContext context) {
-    final isFav = context.watch<FavoriteProvider>().isFavorite(candi.name);
+    final isSignedIn = context.watch<AuthProvider>().isSignedIn;
+    final isFavorite = context.watch<FavoriteProvider>().isFavorite(candi.name);
 
     return Scaffold(
       body: SingleChildScrollView(
@@ -42,7 +55,6 @@ class DetailScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        // Tombol Back custom
                         CircleAvatar(
                           backgroundColor: Colors.black54,
                           child: IconButton(
@@ -51,18 +63,17 @@ class DetailScreen extends StatelessWidget {
                             onPressed: () => Navigator.pop(context),
                           ),
                         ),
-                        // Tombol favorit
                         CircleAvatar(
                           backgroundColor: Colors.black54,
                           child: IconButton(
-                            onPressed: () {
-                              context
-                                  .read<FavoriteProvider>()
-                                  .toggle(candi.name);
-                            },
+                            onPressed: () => _toggleFavorite(context),
                             icon: Icon(
-                              isFav ? Icons.favorite : Icons.favorite_border,
-                              color: isFav ? Colors.red : Colors.white,
+                              isSignedIn && isFavorite
+                                  ? Icons.favorite
+                                  : Icons.favorite_border,
+                              color: isSignedIn && isFavorite
+                                  ? Colors.red
+                                  : Colors.white,
                             ),
                           ),
                         ),

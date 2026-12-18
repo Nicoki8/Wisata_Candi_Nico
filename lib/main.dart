@@ -6,6 +6,8 @@ import 'package:nico_candi/screens/favorite_screen.dart';
 import 'package:nico_candi/screens/home_screen.dart';
 import 'package:nico_candi/screens/profile_screen.dart';
 import 'package:nico_candi/screens/search_screen.dart';
+import 'package:nico_candi/screens/sign_in_screen.dart';
+import 'package:nico_candi/screens/sign_up_screen.dart';
 
 void main() {
   runApp(
@@ -25,8 +27,8 @@ class MyApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Wisata Candi',
       debugShowCheckedModeBanner: false,
+      title: 'Wisata Candi',
       theme: ThemeData(
         appBarTheme: const AppBarTheme(
           iconTheme: IconThemeData(color: Colors.deepPurple),
@@ -41,6 +43,13 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
       ),
       home: const MainScreen(),
+      initialRoute: '/',
+      // Routing
+      routes: {
+        '/homescreen': (context) => const HomeScreen(),
+        '/signin': (context) => const SignInScreen(),
+        '/signup': (context) => const SignUpScreen(),
+      },
     );
   }
 }

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/gestures.dart';
 import 'package:provider/provider.dart';
-import 'package:nico_candi/screens/home_screen.dart';
 import 'package:nico_candi/providers/auth_provider.dart';
-import 'package:nico_candi/screens/sign_up_screen.dart';
+import 'package:nico_candi/utils/user_storage.dart';
 
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key});
@@ -17,41 +16,39 @@ class _SignInScreenState extends State<SignInScreen> {
   final TextEditingController _passwordController = TextEditingController();
 
   String _errorText = '';
-  bool _isSignedIn = false;
   bool _obscurePassword = true;
 
-  void _handleSignIn() {
-    final String username = _usernameController.text.trim();
-    final String password = _passwordController.text;
+  Future<void> _signIn() async {
+    final auth = context.read<AuthProvider>();
+    final String enteredUsername = _usernameController.text.trim();
+    final String enteredPassword = _passwordController.text.trim();
 
-    if (username.isEmpty || password.isEmpty) {
+    if (enteredUsername.isEmpty || enteredPassword.isEmpty) {
       setState(() {
-        _errorText = 'Nama pengguna dan kata sandi wajib diisi.';
+        _errorText = 'Nama pengguna dan kata sandi harus diisi.';
       });
       return;
     }
 
-    if (username == 'nico' && password == '123456') {
+    final user = await UserStorage.loadUser();
+    if (user == null) {
+      setState(() {
+        _errorText = 'Pengguna belum terdaftar. Silakan daftar terlebih dahulu.';
+      });
+      return;
+    }
+
+    if (enteredUsername == user.username && enteredPassword == user.password) {
       setState(() {
         _errorText = '';
-        _isSignedIn = true;
       });
-      context.read<AuthProvider>().signIn(username, fullName: username);
+      await auth.signIn(user.username, fullName: user.fullName);
 
-      if (Navigator.canPop(context)) {
-        Navigator.pop(context);
-      } else {
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (context) => const HomeScreen(),
-          ),
-        );
-      }
+      if (!mounted) return;
+      Navigator.pushNamedAndRemoveUntil(context, '/', (route) => false);
     } else {
       setState(() {
         _errorText = 'Nama pengguna atau kata sandi salah.';
-        _isSignedIn = false;
       });
     }
   }
@@ -109,7 +106,7 @@ class _SignInScreenState extends State<SignInScreen> {
                   ),
                   const SizedBox(height: 20),
                   ElevatedButton(
-                    onPressed: _handleSignIn,
+                    onPressed: _signIn,
                     child: const Text('Sign In'),
                   ),
                   const SizedBox(height: 10),
@@ -126,15 +123,11 @@ class _SignInScreenState extends State<SignInScreen> {
                           style: const TextStyle(
                             color: Colors.blue,
                             decoration: TextDecoration.underline,
+                            fontSize: 16,
                           ),
                           recognizer: TapGestureRecognizer()
                             ..onTap = () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => const SignUpScreen(),
-                                ),
-                              );
+                              Navigator.pushNamed(context, '/signup');
                             },
                         ),
                       ],
