@@ -8,16 +8,15 @@ class SignUpScreen extends StatefulWidget {
 }
 
 class _SignUpScreenState extends State<SignUpScreen> {
-  final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _fullnameController = TextEditingController();
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
   String _errorText = '';
-
   bool _obscurePassword = true;
 
   void _signUp() {
-    final String name = _nameController.text.trim();
+    final String name = _fullnameController.text.trim();
     final String username = _usernameController.text.trim();
     final String password = _passwordController.text.trim();
 
@@ -28,7 +27,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
         !password.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
       setState(() {
         _errorText =
-            'Minimal 8 karakter, kombinasi [A-Z], [a-z], [0-9], [!@#\$%^&*(),.?":{}|<>]';
+            r'Minimal 8 karakter, kombinasi [A-Z], [a-z], [0-9], [!@#$%^&*(),.?":{}|<>]';
       });
       return;
     }
@@ -37,7 +36,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
       _errorText = '';
     });
 
-    print('*** Sign up berhasil!');
+    print('*** Sign Up berhasil! ***');
     print('Nama: $name');
     print('Nama Pengguna: $username');
     print('Password: $password');
@@ -45,7 +44,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
 
   @override
   void dispose() {
-    _nameController.dispose();
+    _fullnameController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -63,17 +62,19 @@ class _SignUpScreenState extends State<SignUpScreen> {
             padding: const EdgeInsets.all(16),
             child: Form(
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
+                  // Input Nama Lengkap
                   TextFormField(
-                    controller: _nameController,
+                    controller: _fullnameController,
                     decoration: const InputDecoration(
                       labelText: 'Nama',
                       border: OutlineInputBorder(),
                     ),
                   ),
                   const SizedBox(height: 20),
+
                   TextFormField(
                     controller: _usernameController,
                     decoration: const InputDecoration(
@@ -82,11 +83,13 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     ),
                   ),
                   const SizedBox(height: 20),
+
                   TextFormField(
                     controller: _passwordController,
                     decoration: InputDecoration(
                       labelText: 'Kata Sandi',
                       errorText: _errorText.isNotEmpty ? _errorText : null,
+                      errorMaxLines: 3,
                       border: const OutlineInputBorder(),
                       suffixIcon: IconButton(
                         onPressed: () {
@@ -104,6 +107,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                     obscureText: _obscurePassword,
                   ),
                   const SizedBox(height: 20),
+
                   ElevatedButton(
                     onPressed: _signUp,
                     child: const Text('Sign Up'),

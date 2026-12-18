@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/candi.dart';
 import '../providers/favorite_provider.dart';
-import 'profile_screen.dart';
 
 class DetailScreen extends StatelessWidget {
   final Candi candi;
@@ -43,6 +42,7 @@ class DetailScreen extends StatelessWidget {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
+                        // Tombol Back custom
                         CircleAvatar(
                           backgroundColor: Colors.black54,
                           child: IconButton(
@@ -51,6 +51,7 @@ class DetailScreen extends StatelessWidget {
                             onPressed: () => Navigator.pop(context),
                           ),
                         ),
+                        // Tombol favorit
                         CircleAvatar(
                           backgroundColor: Colors.black54,
                           child: IconButton(
@@ -155,15 +156,6 @@ class DetailScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const ProfileScreen()),
-          );
-        },
-        child: const Icon(Icons.person),
       ),
     );
   }
